@@ -1,0 +1,40 @@
+# GitHub reads this file and creates the AWS resource from template.yml.
+name: Deploy AWS resource
+
+# When to run: on every push to main, or when you click "Run workflow".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Change these values if you use another Region, stack name or template file.
+env:
+  AWS_REGION: ap-south-1
+  STACK_NAME: my-s3-lab
+  TEMPLATE_FILE: Infra/s3-template.yml
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest # a fresh Linux machine provided by GitHub
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Create or update the resource
+        run: |
+          aws cloudformation deploy \
+            --stack-name "$STACK_NAME" \
+            --template-file "$TEMPLATE_FILE" \
+            --no-fail-on-empty-changeset
+
+      - name: Show what was created
+        run: |
+          aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+            --query "Stacks[0].Outputs" --output table
