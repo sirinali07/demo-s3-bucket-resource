@@ -1,0 +1,18 @@
+# This template describes the AWS resource to create: one S3 bucket.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Easy lab - an S3 bucket created by GitHub Actions
+
+Resources:
+  LabBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      Tags:
+        - Key: Version
+          Value: '1' # Step 5: change this to '2', commit, and watch AWS update the bucket.
+        - Key: CreatedBy
+          Value: GitHub Actions
+
+Outputs:
+  BucketName:
+    Description: Name of the bucket that was created
+    Value: !Ref LabBucket
